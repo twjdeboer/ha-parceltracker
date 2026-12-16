@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Parcel feed",
+        "description": "Where Claude publishes the parcel feed each hour. For a private GitHub repo use {github_url} with a fine-grained token that has read-only Contents access to that one repo.",
+        "data": { "feed_url": "Feed URL", "access_token": "Access token" },
+        "data_description": {
+          "feed_url": "Must start with https://.",
+          "access_token": "Sent as a Bearer token, only to the feed URL. Leave empty for a public URL."
+        }
+      },
+      "reconfigure": {
+        "title": "Change feed",
+        "data": { "feed_url": "Feed URL", "access_token": "Access token" },
+        "data_description": { "access_token": "Leave empty to keep the current token." }
+      },
+      "reauth_confirm": {
+        "title": "Token refused",
+        "description": "The feed refused the access token (expired or revoked). Enter a new fine-grained token with read-only Contents access to the feed repo.",
+        "data": { "access_token": "Access token" }
+      }
+    },
+    "error": {
+      "not_https": "The URL must start with https://.",
+      "cannot_connect": "The feed could not be reached.",
+      "invalid_auth": "The token was refused (wrong, expired, or without access to this repo).",
+      "not_found": "Nothing found at this URL. Check the owner, repo and file name, and that the token has access to the repo.",
+      "invalid_feed": "The URL answered, but not with a parcel feed."
+    },
+    "abort": {
+      "already_configured": "Parcel Tracker is already set up.",
+      "single_instance_allowed": "Parcel Tracker is already set up.",
+      "reconfigure_successful": "Feed settings updated.",
+      "reauth_successful": "Token updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "data": { "scan_interval": "Check the feed every" },
+        "data_description": { "scan_interval": "Claude refreshes the feed hourly from 07:00 to 21:00, so 10 minutes is plenty." }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_parcels": { "name": "Active parcels" },
+      "arriving_today": { "name": "Arriving today" },
+      "ready_for_pickup": { "name": "Ready for pickup" },
+      "last_refresh": { "name": "Last refresh" }
+    }
+  }
+}

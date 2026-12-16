@@ -1,0 +1,89 @@
+# Parcel Tracker dashboard (core cards only, no HACS frontend needed).
+# Settings > Dashboards > Add dashboard > New dashboard from scratch, open it,
+# pencil > three dots > Raw configuration editor, paste this whole file, Save.
+title: Parcels
+views:
+  - title: Parcels
+    path: parcels
+    icon: mdi:package-variant
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Parcels
+            heading_style: title
+          - type: tile
+            entity: sensor.parcel_tracker_arriving_today
+            name: Arriving today
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.parcel_tracker_ready_for_pickup
+            name: Ready for pickup
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.parcel_tracker_active_parcels
+            name: On the way
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.parcel_tracker_last_refresh
+            name: Last refresh
+            grid_options: { columns: 6 }
+          - type: markdown
+            grid_options: { columns: full }
+            content: |-
+              {%- set e = 'sensor.parcel_tracker_active_parcels' -%}
+              {%- set parcels = state_attr(e, 'parcels') or [] -%}
+              {%- set problems = state_attr('sensor.parcel_tracker_last_refresh', 'problems') -%}
+              {%- set last = states('sensor.parcel_tracker_last_refresh') -%}
+              {%- set age_h = ((as_timestamp(now()) - as_timestamp(last, 0)) / 3600) | round(1) -%}
+              {%- if not state_attr(e, 'feed_reachable') -%}
+              <ha-alert alert-type="warning">The parcel feed could not be reached; showing the last data received.</ha-alert>
+
+              {% endif -%}
+              {%- if age_h > 2 and 8 <= now().hour <= 22 -%}
+              <ha-alert alert-type="warning">The feed was last refreshed {{ age_h }} hours ago. Claude's hourly check may not be running.</ha-alert>
+
+              {% endif -%}
+              {%- if problems -%}
+              <ha-alert alert-type="info">{{ problems | e }}</ha-alert>
+
+              {% endif -%}
+              {%- if parcels | count == 0 -%}
+              Nothing on the way.
+              {%- endif -%}
+              {%- for p in parcels %}
+              <ha-icon icon="{{ p.icon | e }}"></ha-icon> **{{ (p.sender or 'Unknown sender') | e }}**<br>
+              {{ p.status_label | e }}
+              {%- if p.expected_label %} · expected {{ p.expected_label | e }}{% endif %}
+              {%- if p.eta %} · {{ p.eta | e }}{% endif %}<br>
+              <small>{{ p.carrier | e }}{% if p.tracking_hint %} ···{{ p.tracking_hint | e }}{% endif %}{% if p.updated_label %} · checked {{ p.updated_label | e }}{% endif %}</small>
+              {%- if p.point_name %}
+              <ha-alert alert-type="info" title="{{ p.point_name | e }}">{{ p.point_address | e }}{% if p.point_hours %}<br>{{ p.point_hours | e | replace('\n', '<br>') }}{% endif %}</ha-alert>
+              {%- endif %}
+              {% if not loop.last %}
+
+              ---
+
+              {% endif %}
+              {%- endfor %}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Delivered, last 7 days
+            heading_style: title
+          - type: markdown
+            grid_options: { columns: full }
+            content: |-
+              {%- set done = state_attr('sensor.parcel_tracker_active_parcels', 'recently_delivered') or [] -%}
+              {%- if done | count == 0 -%}
+              None.
+              {%- endif -%}
+              {%- for p in done %}
+              <ha-icon icon="mdi:package-variant-closed-check"></ha-icon> **{{ (p.sender or 'Unknown sender') | e }}** · {{ (p.delivered_label or 'delivered') | e }} · <small>{{ p.carrier | e }}</small><br>
+              {%- endfor %}
+          - type: markdown
+            grid_options: { columns: full }
+            content: |-
+              <small>{{ state_attr('sensor.parcel_tracker_last_refresh', 'note') | e }}</small>

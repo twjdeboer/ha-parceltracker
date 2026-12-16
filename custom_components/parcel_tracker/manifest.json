@@ -1,0 +1,13 @@
+{
+  "domain": "parcel_tracker",
+  "name": "Parcel Tracker",
+  "codeowners": ["@twjdeboer"],
+  "config_flow": true,
+  "documentation": "https://github.com/twjdeboer/ha-parceltracker",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/twjdeboer/ha-parceltracker/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.1.0"
+}
